@@ -1,20 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Card,
-  CardContent,
   Typography,
   Box,
   LinearProgress,
   Button,
   Grid,
   CircularProgress,
-  Divider,
 } from '@mui/material';
 import {
   Stop as StopIcon,
   CheckCircleOutline as CheckedIcon,
-  PlayArrow as ResumeIcon,
-  ErrorOutline as ErrorIcon,
 } from '@mui/icons-material';
 import { scanService } from '../services/api';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -32,48 +28,54 @@ const LiveScanProgress = ({ mode }) => {
 
   const pollInterval = useRef(null);
 
-  const fetchProgress = async (showLoader = false) => {
-    if (showLoader) setLoading(true);
-    try {
-      const res = await scanService.getScanDetails(id);
-      if (res.success) {
-        setScan(res.scan);
-        setPages(res.pages);
-        setIssues(res.issues);
+  const fetchProgress = useCallback(async (showLoader = false) => {
+  if (showLoader) setLoading(true);
 
-        // Check if finished scanning
-        const status = res.scan.status;
-        if (status === 'completed' || status === 'failed' || status === 'stopped') {
-          if (pollInterval.current) {
-            clearInterval(pollInterval.current);
-            pollInterval.current = null;
-          }
-          if (status === 'completed') {
-            toast.success('Quality Control audit scan finished!');
-          }
+  try {
+    const res = await scanService.getScanDetails(id);
+
+    if (res.success) {
+      setScan(res.scan);
+      setPages(res.pages);
+      setIssues(res.issues);
+
+      const status = res.scan.status;
+
+      if (
+        status === "completed" ||
+        status === "failed" ||
+        status === "stopped"
+      ) {
+        if (pollInterval.current) {
+          clearInterval(pollInterval.current);
+          pollInterval.current = null;
+        }
+
+        if (status === "completed") {
+          toast.success("Quality Control audit scan finished!");
         }
       }
-    } catch (err) {
-      console.error('Error fetching scan progress:', err);
-    } finally {
-      if (showLoader) setLoading(false);
     }
-  };
+  } catch (err) {
+    console.error("Error fetching scan progress:", err);
+  } finally {
+    if (showLoader) setLoading(false);
+  }
+}, [id]);
 
   useEffect(() => {
-    fetchProgress(true);
+  fetchProgress(true);
 
-    // Set polling check loop every 3 seconds
-    pollInterval.current = setInterval(() => {
-      fetchProgress();
-    }, 3000);
+  pollInterval.current = setInterval(() => {
+    fetchProgress();
+  }, 3000);
 
-    return () => {
-      if (pollInterval.current) {
-        clearInterval(pollInterval.current);
-      }
-    };
-  }, [id]);
+  return () => {
+    if (pollInterval.current) {
+      clearInterval(pollInterval.current);
+    }
+  };
+}, [fetchProgress]);
 
   const handleStopScan = async () => {
     setCancelling(true);

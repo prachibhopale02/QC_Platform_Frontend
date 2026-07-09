@@ -8,7 +8,6 @@ import {
   Button,
   Grid,
   CircularProgress,
-  Divider,
 } from '@mui/material';
 import {
   Person as ProfileIcon,
