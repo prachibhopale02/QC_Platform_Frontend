@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Card,
   CardContent,
@@ -7,7 +7,6 @@ import {
   Button,
   Grid,
   CircularProgress,
-  Divider,
   Tabs,
   Tab,
   Table,
@@ -27,9 +26,7 @@ import {
   TableChart as ExcelIcon,
   TextSnippet as CSVIcon,
   BugReport,
-  PlaylistPlay,
   Speed,
-  Warning,
 } from '@mui/icons-material';
 import { reportService, API_BASE_URL } from '../services/api';
 import { useParams } from 'react-router-dom';
@@ -49,24 +46,25 @@ const ReportDetails = ({ mode }) => {
   const [severityFilter, setSeverityFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
 
-  const fetchReport = async () => {
-    try {
-      const res = await reportService.getReportData(id);
-      if (res.success) {
-        setData(res);
-      } else {
-        toast.error(res.message || 'Failed to fetch report data');
-      }
-    } catch (err) {
-      toast.error('Network error loading report details');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchReport = useCallback(async () => {
+  try {
+    const res = await reportService.getReportData(id);
 
-  useEffect(() => {
-    fetchReport();
-  }, [id]);
+    if (res.success) {
+      setData(res);
+    } else {
+      toast.error(res.message || "Failed to fetch report data");
+    }
+  } catch (err) {
+    toast.error("Network error loading report details");
+  } finally {
+    setLoading(false);
+  }
+}, [id]);
+
+useEffect(() => {
+  fetchReport();
+}, [fetchReport]);
 
   if (loading) {
     return (

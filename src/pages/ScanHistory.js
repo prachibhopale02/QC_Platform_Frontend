@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Card,
-  CardContent,
   Typography,
   Box,
   Button,
-  Grid,
   CircularProgress,
   Table,
   TableBody,
@@ -22,7 +19,6 @@ import {
 } from '@mui/material';
 import {
   CompareArrows as CompareIcon,
-  Delete as DeleteIcon,
 } from '@mui/icons-material';
 import { scanService } from '../services/api';
 import { useNavigate } from 'react-router-dom';
